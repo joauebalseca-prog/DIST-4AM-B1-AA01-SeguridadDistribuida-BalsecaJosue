@@ -1,0 +1,299 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Restablecer contraseña - AA01</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f2f5fa;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            font-size: 25px;
+            color: #192b47;
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .descripcion {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 7px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+            input:focus {
+                outline: none;
+                border-color: #2563eb;
+            }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            button:disabled {
+                background: #94a3b8;
+                cursor: not-allowed;
+            }
+
+        #resultado {
+            margin-top: 20px;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .exito {
+            color: #15803d;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+
+        .pie {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>Restablecer contraseña</h1>
+
+        <p class="descripcion">
+            Ingresa una nueva contraseña para
+            recuperar el acceso a tu cuenta.
+        </p>
+
+        <form id="formulario">
+
+            <label for="password">
+                Nueva contraseña
+            </label>
+
+            <input type="password"
+                   id="password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   maxlength="128"
+                   required>
+
+            <label for="confirmarPassword">
+                Confirmar contraseña
+            </label>
+
+            <input type="password"
+                   id="confirmarPassword"
+                   autocomplete="new-password"
+                   minlength="8"
+                   maxlength="128"
+                   required>
+
+            <button type="submit" id="boton">
+                Restablecer contraseña
+            </button>
+
+        </form>
+
+        <div id="resultado" role="status"
+             aria-live="polite"></div>
+
+        <div class="pie">
+            AA01 - Seguridad Distribuida
+        </div>
+
+    </div>
+
+    <script>const parametros = new URLSearchParams(
+            window.location.search
+        );
+
+        const correo = parametros.get("correo");
+        const token = parametros.get("token");
+
+        const formulario =
+            document.getElementById("formulario");
+
+        const resultado =
+            document.getElementById("resultado");
+
+        const boton =
+            document.getElementById("boton");
+
+        function mostrarMensaje(mensaje, tipo) {
+            resultado.textContent = mensaje;
+            resultado.className = tipo;
+        }
+
+        // Retirar el token de la barra de direcciones
+        // después de capturarlo en la página.
+        if (token) {
+            window.history.replaceState(
+                null,
+                "",
+                window.location.pathname
+            );
+        }
+
+        if (!correo || !token) {
+            formulario.hidden = true;
+
+            mostrarMensaje(
+                "Enlace incompleto. Abre el enlace " +
+                "de recuperación recibido por correo.",
+                "error"
+            );
+        }
+
+        formulario.addEventListener(
+            "submit",
+            async function (evento) {
+                evento.preventDefault();
+
+                const nuevaPassword =
+                    document.getElementById(
+                        "password"
+                    ).value;
+
+                const confirmarPassword =
+                    document.getElementById(
+                        "confirmarPassword"
+                    ).value;
+
+                if (nuevaPassword !== confirmarPassword) {
+                    mostrarMensaje(
+                        "Las contraseñas no coinciden.",
+                        "error"
+                    );
+                    return;
+                }
+
+                const cumpleSeguridad =
+                    nuevaPassword.length >= 8 &&
+                    /[A-Z]/.test(nuevaPassword) &&
+                    /[a-z]/.test(nuevaPassword) &&
+                    /[0-9]/.test(nuevaPassword) &&
+                    /[^a-zA-Z0-9]/.test(nuevaPassword);
+
+                if (!cumpleSeguridad) {
+                    mostrarMensaje(
+                        "La contraseña debe tener al menos " +
+                        "8 caracteres, mayúscula, minúscula, " +
+                        "número y símbolo.",
+                        "error"
+                    );
+                    return;
+                }
+
+                boton.disabled = true;
+                mostrarMensaje(
+                    "Procesando solicitud...",
+                    ""
+                );
+
+                try {
+                    const respuesta = await fetch(
+                        "/api/recuperacion/restablecer",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify({
+                                correo: correo,
+                                token: token,
+                                nuevaPassword: nuevaPassword
+                            })
+                        }
+                    );
+
+                    if (respuesta.ok) {
+                        mostrarMensaje(
+                            "Contraseña restablecida " +
+                            "correctamente. Ya puedes " +
+                            "iniciar sesión.",
+                            "exito"
+                        );
+
+                        formulario.reset();
+                        formulario.hidden = true;
+                    } else {
+                        mostrarMensaje(
+                            "No se pudo restablecer la " +
+                            "contraseña. El enlace puede " +
+                            "ser inválido o estar vencido.",
+                            "error"
+                        );
+                    }
+                } catch (error) {
+                    mostrarMensaje(
+                        "No fue posible conectar con " +
+                        "el servicio de autenticación.",
+                        "error"
+                    );
+                } finally {
+                    boton.disabled = false;
+                }
+            }
+        );</script>
+
+</body>
+</html>
