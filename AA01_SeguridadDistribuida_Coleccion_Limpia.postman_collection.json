@@ -1,0 +1,558 @@
+{
+  "info": {
+    "_postman_id": "f0c7ae68-cc1c-4a34-ab12-668e0a837628",
+    "name": "AA01 - SeguridadDistribuida - Entrega sin secretos",
+    "description": "Colección reconstruida a partir del export original. Endpoints/métodos y cuerpos de ejemplo sin credenciales. Rellenar variables solo en entorno local. La petición PUT Cambiar Rol requiere confirmar campos del DTO. No incluir tokens ni claves reales en exportaciones.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST - Crear Perfil",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Service-Key",
+            "value": "{{serviceKey}}",
+            "type": "text",
+            "description": "Rellenar solo localmente. No publicar la clave."
+          }
+        ],
+        "description": "Llamada interna de Auth.Api; requiere X-Service-Key válida. 201 cuando crea, 409 si está duplicado. Solo para pruebas controladas.",
+        "url": "{{usuariosBaseUrl}}/api/perfiles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": \"{{usuarioIdPrueba}}\",\n  \"nombreCompleto\": \"Usuario Ejemplo\",\n  \"correo\": \"{{correoCliente}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Registro Usuario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Caso 1/2: registro de Cliente y duplicados/datos inválidos.",
+        "url": "{{authBaseUrl}}/api/auth/registro",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCompleto\": \"Usuario Prueba\",\n  \"correo\": \"{{correoRegistro}}\",\n  \"password\": \"{{passwordRegistro}}\",\n  \"confirmarPassword\": \"{{passwordRegistro}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Login Usuario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Caso 3: inicio de sesión local. Copiar token de la respuesta a la variable jwtCliente en entorno local; no guardar el JWT real en la colección.",
+        "url": "{{authBaseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoCliente}}\",\n  \"password\": \"{{passwordCliente}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Mi Información JWT",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Comprueba JWT del Cliente. 200 con token válido; 401 sin token/expirado/manipulado.",
+        "url": "{{authBaseUrl}}/api/auth/mi-informacion",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtCliente}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Prueba Administrador",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Solo Administrador; Cliente recibe 403.",
+        "url": "{{authBaseUrl}}/api/auth/admin/prueba",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Login Administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Inicio de sesión del administrador. Copiar token a jwtAdmin solo en entorno local.",
+        "url": "{{authBaseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"password\": \"{{passwordAdmin}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Listar Usuarios",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Solo Administrador; Cliente recibe 403.",
+        "url": "{{authBaseUrl}}/api/administracion/usuarios",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Cambiar Rol",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Solo Administrador. IMPORTANTE: Completar el Body conforme al DTO exacto de AdministracionController; el esquema no estaba en el archivo exportado.",
+        "url": "{{authBaseUrl}}/api/administracion/cambiar-rol",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Cambiar Estado Usuario",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Solo Administrador. Cambia habilitación de una cuenta de prueba.",
+        "url": "{{authBaseUrl}}/api/administracion/cambiar-estado",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": \"{{usuarioIdPrueba}}\",\n  \"estaHabilitado\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Prueba JWT Juan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Solicitud de prueba JWT del Cliente (apunta al endpoint comprobado mi-informacion).",
+        "url": "{{authBaseUrl}}/api/auth/mi-informacion",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtCliente}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prueba SMTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Service-Key",
+            "value": "{{serviceKey}}",
+            "type": "text",
+            "description": "Rellenar solo localmente. No publicar la clave."
+          }
+        ],
+        "description": "Prueba de correo real; solo ejecutarla con dirección y credencial de servicio de pruebas.",
+        "url": "{{notificacionesBaseUrl}}/api/notificaciones/enviar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destinatario\": \"{{correoNotificacion}}\",\n  \"tipoCorreo\": \"Prueba\",\n  \"asunto\": \"Prueba de notificación AA01\",\n  \"mensaje\": \"Mensaje de prueba de AA01.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Solicitar Recuperación",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Caso 9/13: respuesta genérica; puede ser 200 incluso si Notificaciones.Api falla.",
+        "url": "{{authBaseUrl}}/api/recuperacion/solicitar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoCliente}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Restablecer Contraseña",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Caso 10/11: token válido/vencido/reutilizado/alterado. El token y la contraseña deben permanecer solo en el entorno local.",
+        "url": "{{authBaseUrl}}/api/recuperacion/restablecer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoCliente}}\",\n  \"token\": \"{{tokenRecuperacion}}\",\n  \"nuevaPassword\": \"{{passwordNueva}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Notificaciones Enviar Correo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Service-Key",
+            "value": "{{serviceKey}}",
+            "type": "text",
+            "description": "Rellenar solo localmente. No publicar la clave."
+          }
+        ],
+        "description": "Caso 15 invertido: petición autorizada con clave interna; puede enviar un correo real.",
+        "url": "{{notificacionesBaseUrl}}/api/notificaciones/enviar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destinatario\": \"{{correoNotificacion}}\",\n  \"tipoCorreo\": \"Prueba\",\n  \"asunto\": \"Prueba de seguridad\",\n  \"mensaje\": \"Correo de prueba.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Notificaciones Sin Autorización Copy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Caso 15: petición sin X-Service-Key; debe devolver 401 Unauthorized.",
+        "url": "{{notificacionesBaseUrl}}/api/notificaciones/enviar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destinatario\": \"prueba@example.com\",\n  \"tipoCorreo\": \"Prueba\",\n  \"asunto\": \"Prueba de seguridad\",\n  \"mensaje\": \"Este correo no debe enviarse.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Mi Perfil Usuarios API",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Caso 4: consultar perfil propio con JWT válido.",
+        "url": "{{usuariosBaseUrl}}/api/perfiles/mi-perfil",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtCliente}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Mi Perfil Sin JWT",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Caso 4: sin Authorization; debe responder 401.",
+        "url": "{{usuariosBaseUrl}}/api/perfiles/mi-perfil",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Actualizar Mi Perfil",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Editar solamente el nombre del perfil propio.",
+        "url": "{{usuariosBaseUrl}}/api/perfiles/mi-perfil",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCompleto\": \"Nombre de prueba actualizado\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtCliente}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Cambiar Password Incorrecta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Caso 16: contraseña actual errónea debe dar 400 y no cambiar hash.",
+        "url": "{{authBaseUrl}}/api/cuenta/cambiar-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"passwordActual\": \"{{passwordIncorrecta}}\",\n  \"nuevaPassword\": \"{{passwordNueva}}\",\n  \"confirmarNuevaPassword\": \"{{passwordNueva}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtCliente}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Cambiar Password Correcta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Cambio autenticado con contraseña actual correcta.",
+        "url": "{{authBaseUrl}}/api/cuenta/cambiar-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"passwordActual\": \"{{passwordCliente}}\",\n  \"nuevaPassword\": \"{{passwordNueva}}\",\n  \"confirmarNuevaPassword\": \"{{passwordNueva}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwtCliente}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "authBaseUrl",
+      "value": "https://localhost:7168"
+    },
+    {
+      "key": "usuariosBaseUrl",
+      "value": "https://localhost:7092"
+    },
+    {
+      "key": "notificacionesBaseUrl",
+      "value": "https://localhost:7271"
+    }
+  ]
+}
